@@ -1,0 +1,26 @@
+name: Build APK
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: git apply subtitle-options.patch
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@v2.24.0
+        with:
+          flutter-version-file: .fvmrc
+      - run: flutter pub get
+      # CI is unset so the build may use the debug key
+      - run: env -u CI flutter build apk --profile --target-platform android-arm64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cinemakom-apk
+          path: build/app/outputs/flutter-apk/app-profile.apk
