@@ -1,0 +1,778 @@
+diff --git a/lib/app/l10n/app_ar.arb b/lib/app/l10n/app_ar.arb
+index 83a4c50..6a3b8d0 100644
+--- a/lib/app/l10n/app_ar.arb
++++ b/lib/app/l10n/app_ar.arb
+@@ -386,5 +386,28 @@
+   "tvKeyboardSystemDetail": "للكتابة بالصوت",
+   "tvKeySpace": "مسافة",
+   "tvKeyDelete": "حذف حرف",
+-  "tvKeyClear": "مسح"
++  "tvKeyClear": "مسح",
++  "settingsSubtitleColor": "لون الترجمة",
++  "playerSubtitleColor": "اللون",
++  "subtitleColorCream": "كريمي",
++  "subtitleColorWhite": "أبيض",
++  "subtitleColorYellow": "أصفر",
++  "subtitleColorCyan": "سماوي",
++  "subtitleColorGreen": "أخضر",
++  "settingsSubtitleFont": "خط الترجمة",
++  "playerSubtitleFont": "الخط",
++  "subtitleFontPlex": "الافتراضي",
++  "subtitleFontKufi": "كوفي",
++  "subtitleFontSystem": "خط الجهاز",
++  "settingsSubtitlePosition": "مكان الترجمة العمودي",
++  "playerSubtitlePosition": "المكان العمودي",
++  "subtitlePositionBottom": "أسفل",
++  "subtitlePositionRaised": "مرفوعة",
++  "subtitlePositionMiddle": "الوسط",
++  "subtitlePositionTop": "أعلى",
++  "settingsSubtitleAlignment": "مكان الترجمة الأفقي",
++  "playerSubtitleAlignment": "المكان الأفقي",
++  "subtitleAlignmentLeft": "يسار",
++  "subtitleAlignmentCenter": "الوسط",
++  "subtitleAlignmentRight": "يمين"
+ }
+diff --git a/lib/app/l10n/app_en.arb b/lib/app/l10n/app_en.arb
+index ddd3066..70ab544 100644
+--- a/lib/app/l10n/app_en.arb
++++ b/lib/app/l10n/app_en.arb
+@@ -1543,5 +1543,97 @@
+   "tvKeyDelete": "Delete letter",
+   "@tvKeyDelete": {"description": "TV on-screen keyboard: the backspace key's accessible name (it shows an icon)"},
+   "tvKeyClear": "Clear",
+-  "@tvKeyClear": {"description": "TV on-screen keyboard: empties the box"}
++  "@tvKeyClear": {"description": "TV on-screen keyboard: empties the box"},
++  "settingsSubtitleColor": "Subtitle color",
++  "@settingsSubtitleColor": {
++    "description": "Settings row: Subtitle color"
++  },
++  "playerSubtitleColor": "Color",
++  "@playerSubtitleColor": {
++    "description": "Subtitle menu heading"
++  },
++  "subtitleColorCream": "Cream",
++  "@subtitleColorCream": {
++    "description": "Subtitle color choice"
++  },
++  "subtitleColorWhite": "White",
++  "@subtitleColorWhite": {
++    "description": "Subtitle color choice"
++  },
++  "subtitleColorYellow": "Yellow",
++  "@subtitleColorYellow": {
++    "description": "Subtitle color choice"
++  },
++  "subtitleColorCyan": "Cyan",
++  "@subtitleColorCyan": {
++    "description": "Subtitle color choice"
++  },
++  "subtitleColorGreen": "Green",
++  "@subtitleColorGreen": {
++    "description": "Subtitle color choice"
++  },
++  "settingsSubtitleFont": "Subtitle font",
++  "@settingsSubtitleFont": {
++    "description": "Settings row: Subtitle font"
++  },
++  "playerSubtitleFont": "Font",
++  "@playerSubtitleFont": {
++    "description": "Subtitle menu heading"
++  },
++  "subtitleFontPlex": "Default",
++  "@subtitleFontPlex": {
++    "description": "Subtitle font choice"
++  },
++  "subtitleFontKufi": "Kufi",
++  "@subtitleFontKufi": {
++    "description": "Subtitle font choice"
++  },
++  "subtitleFontSystem": "Device",
++  "@subtitleFontSystem": {
++    "description": "Subtitle font choice"
++  },
++  "settingsSubtitlePosition": "Subtitle vertical position",
++  "@settingsSubtitlePosition": {
++    "description": "Settings row: Subtitle vertical position"
++  },
++  "playerSubtitlePosition": "Vertical position",
++  "@playerSubtitlePosition": {
++    "description": "Subtitle menu heading"
++  },
++  "subtitlePositionBottom": "Bottom",
++  "@subtitlePositionBottom": {
++    "description": "Subtitle vertical position choice"
++  },
++  "subtitlePositionRaised": "Raised",
++  "@subtitlePositionRaised": {
++    "description": "Subtitle vertical position choice"
++  },
++  "subtitlePositionMiddle": "Middle",
++  "@subtitlePositionMiddle": {
++    "description": "Subtitle vertical position choice"
++  },
++  "subtitlePositionTop": "Top",
++  "@subtitlePositionTop": {
++    "description": "Subtitle vertical position choice"
++  },
++  "settingsSubtitleAlignment": "Subtitle horizontal position",
++  "@settingsSubtitleAlignment": {
++    "description": "Settings row: Subtitle horizontal position"
++  },
++  "playerSubtitleAlignment": "Horizontal position",
++  "@playerSubtitleAlignment": {
++    "description": "Subtitle menu heading"
++  },
++  "subtitleAlignmentLeft": "Left",
++  "@subtitleAlignmentLeft": {
++    "description": "Subtitle horizontal position choice"
++  },
++  "subtitleAlignmentCenter": "Center",
++  "@subtitleAlignmentCenter": {
++    "description": "Subtitle horizontal position choice"
++  },
++  "subtitleAlignmentRight": "Right",
++  "@subtitleAlignmentRight": {
++    "description": "Subtitle horizontal position choice"
++  }
+ }
+diff --git a/lib/core/storage/preferences.dart b/lib/core/storage/preferences.dart
+index e60dc4f..80dfe67 100644
+--- a/lib/core/storage/preferences.dart
++++ b/lib/core/storage/preferences.dart
+@@ -59,6 +59,19 @@ enum SubtitleSize {
+   final double scale;
+ }
+ 
++/// The colour of plain subtitles. Styled (ASS) tracks keep their own look,
++/// as for the three settings below.
++enum SubtitleColor { cream, white, yellow, cyan, green }
++
++/// The font of plain subtitles: IBM Plex, Reem Kufi or the device's own.
++enum SubtitleFont { plex, kufi, system }
++
++/// Where plain subtitles sit vertically.
++enum SubtitlePosition { bottom, raised, middle, top }
++
++/// Where plain subtitles sit horizontally, on the screen (not mirrored).
++enum SubtitleAlignment { left, center, right }
++
+ /// Whether the browsing screens on phones and tablets may turn sideways.
+ /// Auto by default, so the device's own auto-rotate setting decides; with
+ /// [portrait], browsing stays upright. The player is always landscape.
+@@ -98,6 +111,10 @@ class AppSettings {
+     this.defaultQuality = PreferredQuality.p2160,
+     this.defaultSubtitle = SubtitlePreference.arabic,
+     this.subtitleSize = SubtitleSize.medium,
++    this.subtitleColor = SubtitleColor.cream,
++    this.subtitleFont = SubtitleFont.plex,
++    this.subtitlePosition = SubtitlePosition.bottom,
++    this.subtitleAlignment = SubtitleAlignment.center,
+     this.screenRotation = ScreenRotation.auto,
+     this.downloadFolder,
+     this.downloadsInGallery = DownloadsInGallery.show,
+@@ -111,6 +128,10 @@ class AppSettings {
+   final PreferredQuality defaultQuality;
+   final SubtitlePreference defaultSubtitle;
+   final SubtitleSize subtitleSize;
++  final SubtitleColor subtitleColor;
++  final SubtitleFont subtitleFont;
++  final SubtitlePosition subtitlePosition;
++  final SubtitleAlignment subtitleAlignment;
+   final ScreenRotation screenRotation;
+ 
+   /// Desktop: the folder downloads go to; `null` means the default
+@@ -146,6 +167,10 @@ class AppSettings {
+     PreferredQuality? defaultQuality,
+     SubtitlePreference? defaultSubtitle,
+     SubtitleSize? subtitleSize,
++    SubtitleColor? subtitleColor,
++    SubtitleFont? subtitleFont,
++    SubtitlePosition? subtitlePosition,
++    SubtitleAlignment? subtitleAlignment,
+     ScreenRotation? screenRotation,
+     String? downloadFolder,
+     DownloadsInGallery? downloadsInGallery,
+@@ -158,6 +183,10 @@ class AppSettings {
+     defaultQuality: defaultQuality ?? this.defaultQuality,
+     defaultSubtitle: defaultSubtitle ?? this.defaultSubtitle,
+     subtitleSize: subtitleSize ?? this.subtitleSize,
++    subtitleColor: subtitleColor ?? this.subtitleColor,
++    subtitleFont: subtitleFont ?? this.subtitleFont,
++    subtitlePosition: subtitlePosition ?? this.subtitlePosition,
++    subtitleAlignment: subtitleAlignment ?? this.subtitleAlignment,
+     screenRotation: screenRotation ?? this.screenRotation,
+     downloadFolder: downloadFolder ?? this.downloadFolder,
+     downloadsInGallery: downloadsInGallery ?? this.downloadsInGallery,
+@@ -174,6 +203,10 @@ class AppSettings {
+       other.defaultQuality == defaultQuality &&
+       other.defaultSubtitle == defaultSubtitle &&
+       other.subtitleSize == subtitleSize &&
++      other.subtitleColor == subtitleColor &&
++      other.subtitleFont == subtitleFont &&
++      other.subtitlePosition == subtitlePosition &&
++      other.subtitleAlignment == subtitleAlignment &&
+       other.screenRotation == screenRotation &&
+       other.downloadFolder == downloadFolder &&
+       other.downloadsInGallery == downloadsInGallery &&
+@@ -188,6 +221,10 @@ class AppSettings {
+     defaultQuality,
+     defaultSubtitle,
+     subtitleSize,
++    subtitleColor,
++    subtitleFont,
++    subtitlePosition,
++    subtitleAlignment,
+     screenRotation,
+     downloadFolder,
+     downloadsInGallery,
+@@ -326,6 +363,10 @@ abstract final class PreferenceKeys {
+   static const defaultQuality = 'defaultQuality';
+   static const defaultSubtitle = 'defaultSubtitle';
+   static const subtitleSize = 'subtitleSize';
++  static const subtitleColor = 'subtitleColor';
++  static const subtitleFont = 'subtitleFont';
++  static const subtitlePosition = 'subtitlePosition';
++  static const subtitleAlignment = 'subtitleAlignment';
+   static const screenRotation = 'screenRotation';
+ 
+   /// The player's own volume on desktop, 0–100 (PLAYER.md §9.2). Phones
+@@ -380,6 +421,10 @@ abstract final class PreferenceKeys {
+     defaultQuality,
+     defaultSubtitle,
+     subtitleSize,
++    subtitleColor,
++    subtitleFont,
++    subtitlePosition,
++    subtitleAlignment,
+     screenRotation,
+     playerVolume,
+     searchHistory,
+@@ -418,6 +463,26 @@ AppSettings readSettings(PreferenceStore store) {
+           PreferenceKeys.subtitleSize,
+         )] ??
+         defaults.subtitleSize,
++    subtitleColor:
++        SubtitleColor.values.asNameMap()[store.getString(
++          PreferenceKeys.subtitleColor,
++        )] ??
++        defaults.subtitleColor,
++    subtitleFont:
++        SubtitleFont.values.asNameMap()[store.getString(
++          PreferenceKeys.subtitleFont,
++        )] ??
++        defaults.subtitleFont,
++    subtitlePosition:
++        SubtitlePosition.values.asNameMap()[store.getString(
++          PreferenceKeys.subtitlePosition,
++        )] ??
++        defaults.subtitlePosition,
++    subtitleAlignment:
++        SubtitleAlignment.values.asNameMap()[store.getString(
++          PreferenceKeys.subtitleAlignment,
++        )] ??
++        defaults.subtitleAlignment,
+     screenRotation:
+         ScreenRotation.values.asNameMap()[store.getString(
+           PreferenceKeys.screenRotation,
+@@ -505,6 +570,26 @@ class SettingsNotifier extends Notifier<AppSettings> {
+     await _store.setString(PreferenceKeys.subtitleSize, size.name);
+   }
+ 
++  Future<void> setSubtitleColor(SubtitleColor value) async {
++    state = state.copyWith(subtitleColor: value);
++    await _store.setString(PreferenceKeys.subtitleColor, value.name);
++  }
++
++  Future<void> setSubtitleFont(SubtitleFont value) async {
++    state = state.copyWith(subtitleFont: value);
++    await _store.setString(PreferenceKeys.subtitleFont, value.name);
++  }
++
++  Future<void> setSubtitlePosition(SubtitlePosition value) async {
++    state = state.copyWith(subtitlePosition: value);
++    await _store.setString(PreferenceKeys.subtitlePosition, value.name);
++  }
++
++  Future<void> setSubtitleAlignment(SubtitleAlignment value) async {
++    state = state.copyWith(subtitleAlignment: value);
++    await _store.setString(PreferenceKeys.subtitleAlignment, value.name);
++  }
++
+   Future<void> setScreenRotation(ScreenRotation rotation) async {
+     state = state.copyWith(screenRotation: rotation);
+     await _store.setString(PreferenceKeys.screenRotation, rotation.name);
+diff --git a/lib/features/player/player_screen.dart b/lib/features/player/player_screen.dart
+index c4f5a42..6338a37 100644
+--- a/lib/features/player/player_screen.dart
++++ b/lib/features/player/player_screen.dart
+@@ -659,6 +659,16 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
+   Widget build(BuildContext context) {
+     final l10n = AppLocalizations.of(context);
+     final state = ref.watch(playerControllerProvider(widget.request));
++    final look = ref.watch(
++      settingsProvider.select(
++        (s) => (
++          color: s.subtitleColor,
++          font: s.subtitleFont,
++          position: s.subtitlePosition,
++          alignment: s.subtitleAlignment,
++        ),
++      ),
++    );
+     final subtitleScale = ref.watch(
+       settingsProvider.select((s) => s.subtitleSize.scale),
+     );
+@@ -717,6 +727,10 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
+                     lines: controller.subtitleLines,
+                     lifted: _visible,
+                     scale: subtitleScale,
++                    color: look.color,
++                    font: look.font,
++                    position: look.position,
++                    alignment: look.alignment,
+                   ),
+                   // Wraps the controls: the scrim takes every hit, so a tap
+                   // detector under it would never fire. Buttons inside still
+diff --git a/lib/features/player/widgets/chip_menus.dart b/lib/features/player/widgets/chip_menus.dart
+index bb16a96..01e8b12 100644
+--- a/lib/features/player/widgets/chip_menus.dart
++++ b/lib/features/player/widgets/chip_menus.dart
+@@ -11,7 +11,12 @@ import '../../../app/widgets/pressable.dart';
+ import '../../../core/platform/platform_info.dart';
+ import '../../../core/storage/preferences.dart';
+ import '../../../data/models/playback_request.dart';
+-import '../../settings/settings_labels.dart' show subtitleSizeLabel;
++import '../../settings/settings_labels.dart' show
++        subtitleAlignmentLabel,
++        subtitleColorLabel,
++        subtitleFontLabel,
++        subtitlePositionLabel,
++        subtitleSizeLabel;
+ import '../player_controller.dart';
+ import '../player_labels.dart';
+ import 'controls_overlay.dart' show PlayerButtonLook, playerButtonStyle;
+@@ -339,6 +344,8 @@ class SubtitleMenu extends ConsumerWidget {
+     final state = ref.watch(provider);
+     final controller = ref.read(provider.notifier);
+     final size = ref.watch(settingsProvider.select((s) => s.subtitleSize));
++    final look = ref.watch(settingsProvider);
++    final notifier = ref.read(settingsProvider.notifier);
+     final delay = state.subtitleDelay;
+     // The stepper is laid out LTR; its value reads in the UI's direction.
+     final direction = Directionality.of(context);
+@@ -388,6 +395,79 @@ class SubtitleMenu extends ConsumerWidget {
+                 ],
+               ),
+             ),
++            heading(l10n.playerSubtitleColor),
++            Padding(
++              padding: const EdgeInsetsDirectional.symmetric(
++                horizontal: MarqueeSpace.xl,
++              ),
++              child: Wrap(
++                spacing: MarqueeSpace.s,
++                runSpacing: MarqueeSpace.s,
++                children: [
++                  for (final v in SubtitleColor.values)
++                    _Pill(
++                      label: subtitleColorLabel(l10n, v),
++                      selected: v == look.subtitleColor,
++                      onTap: () => notifier.setSubtitleColor(v),
++                    ),
++                ],
++              ),
++            ),
++            heading(l10n.playerSubtitleFont),
++            Padding(
++              padding: const EdgeInsetsDirectional.symmetric(
++                horizontal: MarqueeSpace.xl,
++              ),
++              child: Wrap(
++                spacing: MarqueeSpace.s,
++                runSpacing: MarqueeSpace.s,
++                children: [
++                  for (final v in SubtitleFont.values)
++                    _Pill(
++                      label: subtitleFontLabel(l10n, v),
++                      selected: v == look.subtitleFont,
++                      onTap: () => notifier.setSubtitleFont(v),
++                    ),
++                ],
++              ),
++            ),
++            heading(l10n.playerSubtitlePosition),
++            Padding(
++              padding: const EdgeInsetsDirectional.symmetric(
++                horizontal: MarqueeSpace.xl,
++              ),
++              child: Wrap(
++                spacing: MarqueeSpace.s,
++                runSpacing: MarqueeSpace.s,
++                children: [
++                  for (final v in SubtitlePosition.values)
++                    _Pill(
++                      label: subtitlePositionLabel(l10n, v),
++                      selected: v == look.subtitlePosition,
++                      onTap: () => notifier.setSubtitlePosition(v),
++                    ),
++                ],
++              ),
++            ),
++            heading(l10n.playerSubtitleAlignment),
++            Padding(
++              padding: const EdgeInsetsDirectional.symmetric(
++                horizontal: MarqueeSpace.xl,
++              ),
++              child: Wrap(
++                spacing: MarqueeSpace.s,
++                runSpacing: MarqueeSpace.s,
++                textDirection: TextDirection.ltr,
++                children: [
++                  for (final v in SubtitleAlignment.values)
++                    _Pill(
++                      label: subtitleAlignmentLabel(l10n, v),
++                      selected: v == look.subtitleAlignment,
++                      onTap: () => notifier.setSubtitleAlignment(v),
++                    ),
++                ],
++              ),
++            ),
+             heading(l10n.playerSubtitleSync),
+             Padding(
+               padding: const EdgeInsetsDirectional.symmetric(
+diff --git a/lib/features/player/widgets/subtitle_layer.dart b/lib/features/player/widgets/subtitle_layer.dart
+index c2fe710..ecb3022 100644
+--- a/lib/features/player/widgets/subtitle_layer.dart
++++ b/lib/features/player/widgets/subtitle_layer.dart
+@@ -1,13 +1,15 @@
++import 'dart:math' as math;
++
+ import 'package:flutter/foundation.dart';
+ import 'package:material_ui/material_ui.dart';
+ 
+ import '../../../app/theme/marquee_colors.dart';
+ import '../../../app/theme/marquee_text.dart';
++import '../../../core/storage/preferences.dart';
+ 
+-/// Plain subtitles, drawn by Flutter (PLAYER.md §7.2): cream text with a
+-/// dark outline (no shadows, DESIGN.md §1), IBM Plex Sans / IBM Plex Sans
+-/// Arabic. It sits near the bottom and [lifted] moves it above the
+-/// controls. Styled tracks are drawn by libass instead, so [lines] is empty
++/// Plain subtitles, drawn by Flutter (PLAYER.md §7.2): text with a dark
++/// outline (no shadows, DESIGN.md §1), in the colour, font and place picked
++/// in Settings. [lifted] moves it clear of the controls. Styled tracks are drawn by libass instead, so [lines] is empty
+ /// for them.
+ class SubtitleLayer extends StatelessWidget {
+   const SubtitleLayer({
+@@ -16,6 +18,10 @@ class SubtitleLayer extends StatelessWidget {
+     required this.lifted,
+     this.scale = 1,
+     this.liftedBy = 120,
++    this.color = SubtitleColor.cream,
++    this.font = SubtitleFont.plex,
++    this.position = SubtitlePosition.bottom,
++    this.alignment = SubtitleAlignment.center,
+   });
+ 
+   final ValueListenable<List<String>> lines;
+@@ -28,29 +34,76 @@ class SubtitleLayer extends StatelessWidget {
+   /// controls (the TV's bottom controls are taller).
+   final double liftedBy;
+ 
++  final SubtitleColor color;
++  final SubtitleFont font;
++  final SubtitlePosition position;
++  final SubtitleAlignment alignment;
++
+   @override
+   Widget build(BuildContext context) {
+     final size = MediaQuery.sizeOf(context);
+     // About 5% of the screen height, readable on phones and TVs alike.
+     final fontSize = (size.shortestSide * 0.05).clamp(16.0, 44.0) * scale;
+-    final base = MarqueeText.of(context).body
+-        .copyWith(fontSize: fontSize, height: 1.3, fontWeight: FontWeight.w500);
++    final themed = MarqueeText.of(context).body;
++    final family = switch (font) {
++      SubtitleFont.plex => themed,
++      SubtitleFont.kufi => themed.copyWith(fontFamily: 'ReemKufi'),
++      // A fresh style: copyWith can't clear a font family.
++      SubtitleFont.system => const TextStyle(),
++    };
++    final base = family.copyWith(
++      fontSize: fontSize,
++      height: 1.3,
++      fontWeight: FontWeight.w500,
++      color: switch (color) {
++        SubtitleColor.cream => MarqueeColors.cream,
++        SubtitleColor.white => const Color(0xFFFFFFFF),
++        SubtitleColor.yellow => const Color(0xFFFFE135),
++        SubtitleColor.cyan => const Color(0xFF5CE1FF),
++        SubtitleColor.green => const Color(0xFF7CFF7C),
++      },
++    );
++    final x = switch (alignment) {
++      SubtitleAlignment.left => -1.0,
++      SubtitleAlignment.center => 0.0,
++      SubtitleAlignment.right => 1.0,
++    };
++    final (y, top, bottom) = switch (position) {
++      SubtitlePosition.bottom => (
++        1.0,
++        0.0,
++        lifted ? liftedBy : MarqueeSpace.xxxl,
++      ),
++      SubtitlePosition.raised => (
++        1.0,
++        0.0,
++        math.max(size.height * 0.2, lifted ? liftedBy : 0.0),
++      ),
++      SubtitlePosition.middle => (0.0, 0.0, 0.0),
++      SubtitlePosition.top => (-1.0, lifted ? 88.0 : MarqueeSpace.xxxl, 0.0),
++    };
+     return IgnorePointer(
+       child: AnimatedPadding(
+         duration: const Duration(milliseconds: 150),
+         curve: Curves.easeOut,
+         padding: EdgeInsets.fromLTRB(
+           MarqueeSpace.xxl,
+-          0,
++          top,
+           MarqueeSpace.xxl,
+-          lifted ? liftedBy : MarqueeSpace.xxxl,
++          bottom,
+         ),
+         child: Align(
+-          alignment: Alignment.bottomCenter,
++          alignment: Alignment(x, y),
+           child: ValueListenableBuilder<List<String>>(
+             valueListenable: lines,
+             builder: (context, lines, _) => Column(
+               mainAxisSize: MainAxisSize.min,
++              crossAxisAlignment: switch (alignment) {
++                SubtitleAlignment.left => CrossAxisAlignment.start,
++                SubtitleAlignment.center => CrossAxisAlignment.center,
++                SubtitleAlignment.right => CrossAxisAlignment.end,
++              },
++              textDirection: TextDirection.ltr,
+               children: [for (final line in lines) _Line(line, style: base)],
+             ),
+           ),
+@@ -71,7 +124,15 @@ class _Line extends StatelessWidget {
+     final direction = MarqueeText.hasArabic(text)
+         ? TextDirection.rtl
+         : TextDirection.ltr;
+-    final outline = style.copyWith(
++    // A TextStyle can't have both a colour and a foreground paint.
++    final outline = TextStyle(
++      fontFamily: style.fontFamily,
++      fontFamilyFallback: style.fontFamilyFallback,
++      fontVariations: style.fontVariations,
++      fontSize: style.fontSize,
++      fontWeight: style.fontWeight,
++      height: style.height,
++      letterSpacing: style.letterSpacing,
+       foreground: Paint()
+         ..style = PaintingStyle.stroke
+         ..strokeWidth = (style.fontSize ?? 20) / 7
+@@ -90,7 +151,7 @@ class _Line extends StatelessWidget {
+           text,
+           textAlign: TextAlign.center,
+           textDirection: direction,
+-          style: style.copyWith(color: MarqueeColors.cream),
++          style: style,
+         ),
+       ],
+     );
+diff --git a/lib/features/settings/settings_labels.dart b/lib/features/settings/settings_labels.dart
+index 554b5aa..72ecea9 100644
+--- a/lib/features/settings/settings_labels.dart
++++ b/lib/features/settings/settings_labels.dart
+@@ -71,3 +71,30 @@ String? updateCheckLabel(
+ /// "Cinemakom 3.1.0", at the end of Settings.
+ String appNameAndVersion(AppLocalizations l10n, String? installed) =>
+     installed == null ? l10n.appTitle : '${l10n.appTitle} $installed';
++
++String subtitleColorLabel(AppLocalizations l10n, SubtitleColor v) => switch (v) {
++  SubtitleColor.cream => l10n.subtitleColorCream,
++  SubtitleColor.white => l10n.subtitleColorWhite,
++  SubtitleColor.yellow => l10n.subtitleColorYellow,
++  SubtitleColor.cyan => l10n.subtitleColorCyan,
++  SubtitleColor.green => l10n.subtitleColorGreen,
++};
++
++String subtitleFontLabel(AppLocalizations l10n, SubtitleFont v) => switch (v) {
++  SubtitleFont.plex => l10n.subtitleFontPlex,
++  SubtitleFont.kufi => l10n.subtitleFontKufi,
++  SubtitleFont.system => l10n.subtitleFontSystem,
++};
++
++String subtitlePositionLabel(AppLocalizations l10n, SubtitlePosition v) => switch (v) {
++  SubtitlePosition.bottom => l10n.subtitlePositionBottom,
++  SubtitlePosition.raised => l10n.subtitlePositionRaised,
++  SubtitlePosition.middle => l10n.subtitlePositionMiddle,
++  SubtitlePosition.top => l10n.subtitlePositionTop,
++};
++
++String subtitleAlignmentLabel(AppLocalizations l10n, SubtitleAlignment v) => switch (v) {
++  SubtitleAlignment.left => l10n.subtitleAlignmentLeft,
++  SubtitleAlignment.center => l10n.subtitleAlignmentCenter,
++  SubtitleAlignment.right => l10n.subtitleAlignmentRight,
++};
+diff --git a/lib/features/settings/settings_screen.dart b/lib/features/settings/settings_screen.dart
+index 5ed215c..a466d8a 100644
+--- a/lib/features/settings/settings_screen.dart
++++ b/lib/features/settings/settings_screen.dart
+@@ -209,6 +209,58 @@ class SettingsScreen extends ConsumerWidget {
+                     notifier.setSubtitleSize,
+                   ),
+                 ),
++                SettingsRow(
++                  label: l10n.settingsSubtitleColor,
++                  value: subtitleColorLabel(l10n, settings.subtitleColor),
++                  onTap: () => pick(
++                    l10n.settingsSubtitleColor,
++                    [
++                      for (final v in SubtitleColor.values)
++                        Choice(v, subtitleColorLabel(l10n, v)),
++                    ],
++                    settings.subtitleColor,
++                    notifier.setSubtitleColor,
++                  ),
++                ),
++                SettingsRow(
++                  label: l10n.settingsSubtitleFont,
++                  value: subtitleFontLabel(l10n, settings.subtitleFont),
++                  onTap: () => pick(
++                    l10n.settingsSubtitleFont,
++                    [
++                      for (final v in SubtitleFont.values)
++                        Choice(v, subtitleFontLabel(l10n, v)),
++                    ],
++                    settings.subtitleFont,
++                    notifier.setSubtitleFont,
++                  ),
++                ),
++                SettingsRow(
++                  label: l10n.settingsSubtitlePosition,
++                  value: subtitlePositionLabel(l10n, settings.subtitlePosition),
++                  onTap: () => pick(
++                    l10n.settingsSubtitlePosition,
++                    [
++                      for (final v in SubtitlePosition.values)
++                        Choice(v, subtitlePositionLabel(l10n, v)),
++                    ],
++                    settings.subtitlePosition,
++                    notifier.setSubtitlePosition,
++                  ),
++                ),
++                SettingsRow(
++                  label: l10n.settingsSubtitleAlignment,
++                  value: subtitleAlignmentLabel(l10n, settings.subtitleAlignment),
++                  onTap: () => pick(
++                    l10n.settingsSubtitleAlignment,
++                    [
++                      for (final v in SubtitleAlignment.values)
++                        Choice(v, subtitleAlignmentLabel(l10n, v)),
++                    ],
++                    settings.subtitleAlignment,
++                    notifier.setSubtitleAlignment,
++                  ),
++                ),
+               ],
+             ),
+             if (isDesktop) ...[
+diff --git a/lib/tv/player/tv_player_screen.dart b/lib/tv/player/tv_player_screen.dart
+index caa9da0..7734037 100644
+--- a/lib/tv/player/tv_player_screen.dart
++++ b/lib/tv/player/tv_player_screen.dart
+@@ -481,6 +481,16 @@ class _TvPlayerScreenState extends ConsumerState<TvPlayerScreen> {
+   Widget build(BuildContext context) {
+     final l10n = AppLocalizations.of(context);
+     final state = ref.watch(playerControllerProvider(widget.request));
++    final look = ref.watch(
++      settingsProvider.select(
++        (s) => (
++          color: s.subtitleColor,
++          font: s.subtitleFont,
++          position: s.subtitlePosition,
++          alignment: s.subtitleAlignment,
++        ),
++      ),
++    );
+     final subtitleScale = ref.watch(
+       settingsProvider.select((s) => s.subtitleSize.scale),
+     );
+@@ -536,6 +546,10 @@ class _TvPlayerScreenState extends ConsumerState<TvPlayerScreen> {
+                 lifted: _visible && !failed,
+                 liftedBy: _aboveBar + 8,
+                 scale: subtitleScale,
++                color: look.color,
++                font: look.font,
++                position: look.position,
++                alignment: look.alignment,
+               ),
+               if (watching)
+                 TvZone.row(
+diff --git a/lib/tv/screens/settings/tv_settings_screen.dart b/lib/tv/screens/settings/tv_settings_screen.dart
+index 1bed81a..6050357 100644
+--- a/lib/tv/screens/settings/tv_settings_screen.dart
++++ b/lib/tv/screens/settings/tv_settings_screen.dart
+@@ -177,6 +177,58 @@ class TvSettingsScreen extends ConsumerWidget {
+                         notifier.setSubtitleSize,
+                       ),
+                     ),
++                    settingsRow(
++                      l10n.settingsSubtitleColor,
++                      subtitleColorLabel(l10n, settings.subtitleColor),
++                      () => pick(
++                        l10n.settingsSubtitleColor,
++                        [
++                          for (final v in SubtitleColor.values)
++                            TvChoice(v, subtitleColorLabel(l10n, v)),
++                        ],
++                        settings.subtitleColor,
++                        notifier.setSubtitleColor,
++                      ),
++                    ),
++                    settingsRow(
++                      l10n.settingsSubtitleFont,
++                      subtitleFontLabel(l10n, settings.subtitleFont),
++                      () => pick(
++                        l10n.settingsSubtitleFont,
++                        [
++                          for (final v in SubtitleFont.values)
++                            TvChoice(v, subtitleFontLabel(l10n, v)),
++                        ],
++                        settings.subtitleFont,
++                        notifier.setSubtitleFont,
++                      ),
++                    ),
++                    settingsRow(
++                      l10n.settingsSubtitlePosition,
++                      subtitlePositionLabel(l10n, settings.subtitlePosition),
++                      () => pick(
++                        l10n.settingsSubtitlePosition,
++                        [
++                          for (final v in SubtitlePosition.values)
++                            TvChoice(v, subtitlePositionLabel(l10n, v)),
++                        ],
++                        settings.subtitlePosition,
++                        notifier.setSubtitlePosition,
++                      ),
++                    ),
++                    settingsRow(
++                      l10n.settingsSubtitleAlignment,
++                      subtitleAlignmentLabel(l10n, settings.subtitleAlignment),
++                      () => pick(
++                        l10n.settingsSubtitleAlignment,
++                        [
++                          for (final v in SubtitleAlignment.values)
++                            TvChoice(v, subtitleAlignmentLabel(l10n, v)),
++                        ],
++                        settings.subtitleAlignment,
++                        notifier.setSubtitleAlignment,
++                      ),
++                    ),
+                     const SizedBox(height: 16),
+                     _Heading(l10n.settingsHelp),
+                     // One row, so the focus stays on it when a check finds
